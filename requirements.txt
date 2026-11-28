@@ -1,0 +1,7 @@
+py_wake==2.6.20
+numpy
+pandas
+scipy
+xarray
+matplotlib
+pyproj
