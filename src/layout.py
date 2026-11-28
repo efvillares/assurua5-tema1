@@ -1,5 +1,8 @@
 """Monta o layout das 240 turbinas (EPE para A4/A5, SIGEL para A1-A3) e calcula vento e densidade por turbina."""
+import numpy as np
 import pandas as pd
+import rasterio
+from rasterio.transform import rowcol
 from pyproj import Transformer
 from comum import DADOS, RES, ALPHA, u100_gwa, densidade
 
@@ -46,5 +49,37 @@ L["u_hub"] = L.u100_gwa * (L.hub / 100) ** ALPHA
 L["z_cubo"] = L.z_terreno + L.hub
 L["rho"] = densidade(L.z_cubo)
 RES.mkdir(exist_ok=True)
+
+
+def amostra_gwa(lon, lat):
+    """Velocidade do GWA (50, 100 e 150 m) no pixel de 250 m de cada posição (pixel mais próximo dentro do recorte)."""
+    out = {}
+    for h in (50, 100, 150):
+        with rasterio.open(E / "gwa_raster" / f"area_1_wind-speed_{h}m.tif") as s:
+            a = s.read(1)
+            r, c = rowcol(s.transform, lon, lat)
+            r = np.clip(np.asarray(r), 0, a.shape[0] - 1); c = np.clip(np.asarray(c), 0, a.shape[1] - 1)
+            out[h] = a[r, c]
+    return out
+
+
+g = amostra_gwa(L.lon.values, L.lat.values)
+L["g50"], L["g100"], L["g150"] = g[50], g[100], g[150]
 L.to_csv(RES / "layout_completo.csv", index=False)
+
+# Vizinhos externos: Ventos de São Vitor (SIGEL), 6,2 MW e D = 170 m
+v = [l.split(",") for l in (E / "sigel_ventos_sao_vitor.txt").read_text().replace("\n", ";").split(";")
+     if l.strip() and not l.startswith("#")]
+V = pd.DataFrame(v, columns=["central", "hub", "dx", "dy"])
+V["lon"] = V.dx.astype(float) / 1e5 - 42.6
+V["lat"] = V.dy.astype(float) / 1e5 - 11.0
+V["x"], V["y"] = Transformer.from_crs(4674, 31983, always_xy=True).transform(V.lon.values, V.lat.values)
+V["hub"] = V.hub.astype(int)
+V["id"] = [f"VSV{c}-{i + 1:02d}" for c, i in zip(V.central, V.groupby("central").cumcount())]
+V["fase"] = "Ventos de São Vitor"; V["spe"] = "VSV" + V.central; V["modelo"] = "VSV170"
+V["u100_gwa"] = [u100_gwa(la, lo) for la, lo in zip(V.lat, V.lon)]
+V["z_terreno"] = 850.0  # elevação típica do platô (sem dado por turbina)
+V["rho"] = densidade(V.z_terreno + V.hub)
+V[["id", "fase", "spe", "modelo", "hub", "x", "y", "lon", "lat", "u100_gwa", "z_terreno", "rho"]].to_csv(RES / "layout_vizinhos.csv", index=False)
+print("vizinhos:", len(V))
 print(L.groupby(["fase", "modelo", "hub"]).size().to_string())

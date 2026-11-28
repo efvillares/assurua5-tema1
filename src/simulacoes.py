@@ -37,7 +37,7 @@ if not rapido:
     g = np.arange(0, 30.01, 1.0)  # grade mais grosseira para o blockage (custo computacional)
     passo("esteira (grade grossa)", lambda: (grava("w_com_g", aep(L, "esteira", passo_wd=10, ws=g), L),
                                              grava("w_sem_g", aep(semA5, "esteira", passo_wd=10, ws=g), semA5)))
-    passo("esteira+blockage com A5", lambda: grava("wb_com_g", aep(L, "esteira+blockage", passo_wd=10, ws=g, wd_chunks=12), L))
-    passo("esteira+blockage sem A5", lambda: grava("wb_sem_g", aep(semA5, "esteira+blockage", passo_wd=10, ws=g, wd_chunks=12), semA5))
+    passo("esteira+blockage com A5", lambda: grava("wb_com_g", aep(L, "esteira+blockage", passo_wd=10, ws=g), L))
+    passo("esteira+blockage sem A5", lambda: grava("wb_sem_g", aep(semA5, "esteira+blockage", passo_wd=10, ws=g), semA5))
 out.to_csv(RES / "resultados.csv", index=False)
 print("resultados gravados em", RES / "resultados.csv")

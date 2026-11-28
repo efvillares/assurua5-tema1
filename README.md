@@ -5,16 +5,17 @@ Grupo 1, Tema 1 — Escola Politécnica da USP, PME3562 Engenharia de Energia E�
 Rotinas de cálculo, dados de entrada e resultados do estudo de geração bruta, geração após esteira e
 *blockage* de Assuruá 5 e do impacto da expansão sobre as fases Assuruá 1 a 4.
 
-## Resultados (versão da entrega parcial revisada)
+## Resultados finais (caso base: complexo de Assuruá + Ventos de São Vitor)
 
 | Grandeza | Valor |
 |---|---|
 | Geração bruta de Assuruá 5 | 1.360,0 GWh/ano (FC 63,7%) |
-| Geração após esteira | 1.317,4 GWh/ano (perda 3,1%) |
-| Geração após esteira e *blockage* | 1.316,3 GWh/ano (FC 61,7%) |
-| Energia perdida pelas fases 1 a 4 | 14,0 GWh/ano (0,45%) |
+| Geração após esteira | 1.306,2 GWh/ano (perda 4,0%) |
+| Geração após esteira e *blockage* | 1.305,5 GWh/ano (FC 61,2%) |
+| Energia perdida pelas fases 1 a 4 | 13,9 GWh/ano (0,44%) |
 
-Os valores são preliminares (turbulência ambiente de 10% adotada como hipótese).
+Esteira: Niayifar e Porté-Agel (superposição linear, I = 10%); blockage: auto-similar. As faixas das
+sensibilidades (modelos, turbulência e recurso) estão no relatório final e em `resultados/resultados_final.csv`.
 
 ## Estrutura
 
@@ -27,6 +28,9 @@ dados/
     elevacao_terreno.csv             elevação do terreno por turbina (Open-Meteo Elevation API, DEM Copernicus 90 m)
     era5_estatisticas.py             estatísticas ERA5 2015–2024 a 100 m (Open-Meteo, models=era5), ponto (-11,06; -42,63)
     gwa_pontos.py                    7 pontos do Global Wind Atlas 4.0 (100 m) e perfil vertical 50/100/150 m
+    gwa_raster/                      mapas de velocidade média do GWA 4.0 (250 m) a 50, 100 e 150 m
+    era5_mensal.py                   ERA5 por mês (setores, temperatura, pressão, umidade) e médias anuais 1995-2024
+    sigel_ventos_sao_vitor.txt       turbinas de Ventos de São Vitor (SIGEL)
 src/
   comum.py            constantes, leitura das curvas, interpolação por densidade, Weibull setorial, densidade do ar
   layout.py           monta o layout das 240 turbinas e calcula vento e densidade por turbina
@@ -36,7 +40,11 @@ src/
   perda_setor.py      perda por esteira de A5 por setor de direção
   mapa_escoamento.py  mapas de escoamento ilustrativos
   figuras.py          figuras do relatório
-  resumo.py           tabelas-resumo dos resultados
+  resumo.py           tabelas-resumo da entrega parcial
+  final.py            cenários da entrega final (vizinhos, modelos alternativos, turbulência, variantes do recurso)
+  sensibilidade_bruta.py  geração mensal, densidade sazonal, cisalhamento, interpolação e longo prazo
+  figuras_final.py    figuras do relatório final
+  resumo_final.py     resumo final e preenchimento do LaTeX
 resultados/           layout_completo.csv, resultados.csv (MWh/ano por turbina e cenário), tabelas auxiliares
 figuras/              figuras geradas
 ```
@@ -53,6 +61,13 @@ python perda_setor.py
 python figuras.py
 python mapa_escoamento.py
 python resumo.py
+# entrega final
+python final.py               # ~45 min
+python sensibilidade_bruta.py
+python perda_setor.py
+python figuras_final.py
+python mapa_escoamento.py
+python resumo_final.py
 ```
 
 ## Colunas de `resultados/resultados.csv` (MWh/ano por turbina)

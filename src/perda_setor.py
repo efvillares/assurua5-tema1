@@ -2,7 +2,8 @@
 import numpy as np
 import pandas as pd
 from comum import RES
-from modelo_pywake import L, simula
+from modelo_pywake import L, simula, com_vizinhos
+L = com_vizinhos(L)  # caso base: complexo + Ventos de São Vitor
 
 a5 = np.where((L.fase == "Assuruá 5").values)[0]
 e = {t: simula(L, t).aep(normalize_probabilities=False).isel(wt=a5).sum(["wt", "ws"]).values * 1e3
