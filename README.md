@@ -1,21 +1,3 @@
-# Geração bruta e líquida do Assuruá 5 — PME3562 (Tema 1, Serena Energia)
-
-Grupo 1, Tema 1 — Escola Politécnica da USP, PME3562 Engenharia de Energia Eólica.
-
-Rotinas de cálculo, dados de entrada e resultados do estudo de geração bruta, geração após esteira e
-*blockage* de Assuruá 5 e do impacto da expansão sobre as fases Assuruá 1 a 4.
-
-## Resultados finais (caso base: complexo de Assuruá + Ventos de São Vitor)
-
-| Grandeza | Valor |
-|---|---|
-| Geração bruta de Assuruá 5 | 1.360,0 GWh/ano (FC 63,7%) |
-| Geração após esteira | 1.306,2 GWh/ano (perda 4,0%) |
-| Geração após esteira e *blockage* | 1.305,5 GWh/ano (FC 61,2%) |
-| Energia perdida pelas fases 1 a 4 | 13,9 GWh/ano (0,44%) |
-
-Esteira: Niayifar e Porté-Agel (superposição linear, I = 10%); blockage: auto-similar. As faixas das
-sensibilidades (modelos, turbulência e recurso) estão no relatório final e em `resultados/resultados_final.csv`.
 
 ## Estrutura
 
